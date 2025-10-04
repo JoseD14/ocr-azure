@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>OCR Extractor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      text-align: center;
+    }
+    form {
+      margin: 20px auto;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      width: 300px;
+      background: #f9f9f9;
+    }
+    input[type="file"] {
+      margin-bottom: 15px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #0078d4;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+    #result {
+      margin-top: 20px;
+      text-align: left;
+      white-space: pre-wrap;
+      background: #eef;
+      padding: 15px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>OCR Extractor</h1>
+  <p>Sube una imagen para extraer el texto usando tu API OCR</p>
+
+  <form id="ocrForm">
+    <input type="file" id="fileInput" name="file" accept="image/*" required />
+    <br>
+    <button type="submit">Procesar</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    document.getElementById("ocrForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const fileInput = document.getElementById("fileInput");
+      if (!fileInput.files.length) {
+        alert("Por favor selecciona una imagen.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      try {
+        const response = await fetch("/ocr/extract", {
+          method: "POST",
+          body: formData
+        });
+
+        const resultDiv = document.getElementById("result");
+        if (response.ok) {
+          const json = await response.json();
+          resultDiv.textContent = JSON.stringify(json, null, 2);
+        } else {
+          const error = await response.text();
+          resultDiv.textContent = "Error: " + error;
+        }
+      } catch (err) {
+        alert("Error de conexión: " + err);
+      }
+    });
+  </script>
+</body>
+</html>
